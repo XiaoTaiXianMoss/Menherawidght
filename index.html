@@ -1,488 +1,1225 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>七濑胡桃小组件 — 桌面上的小胡桃</title>
-<meta name="description" content="一枚透明的小组件：时间与日期由系统驱动，31 张表情随手可换。非官方粉丝作品，MIT 开源。">
-<style>
-  :root{
-    --bg:#f5f5f7;          /* Apple 经典浅灰 */
-    --ink:#1d1d1f;
-    --ink-2:#6e6e73;
-    --pink:#ee2d78;        /* 胡桃粉 */
-    --pink-soft:#fff0f6;
-    --blue:#0071e3;        /* Apple 蓝 */
-    --radius-l:28px;
-    --radius-m:20px;
-    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>七濑胡桃小组件 — 桌面上的小胡桃</title>
+  <meta name="description" content="一款透明的 Android 桌面小组件：显示时间与日期，31 种表情任选。非官方粉丝作品，MIT 开源。">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* MD3 色彩令牌 · 主色取胡桃粉 */
+      --md-primary: #b8004e;
+      --md-on-primary: #fff;
+      --md-primary-container: #ffd9e3;
+      --md-on-primary-container: #3f001d;
+      --md-secondary-container: #ffd9e3;
+      --md-on-secondary-container: #2b1120;
+      --md-surface: #fff8f8;
+      --md-surface-dim: #dbcfcf;
+      --md-surface-container-lowest: #fff;
+      --md-surface-container-low: #fef0f1;
+      --md-surface-container: #f8e9ea;
+      --md-surface-container-high: #f2e3e5;
+      --md-on-surface: #201a1b;
+      --md-on-surface-variant: #534347;
+      --md-outline: #857377;
+      --md-outline-variant: #d8c1c5;
+      --radius-l: 28px;
+      --radius-m: 16px;
+      --font: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+    }
 
-  /* ---------- 导航 ---------- */
-  .nav{position:sticky;top:0;z-index:99;background:rgba(255,255,255,.72);
-       backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-       border-bottom:1px solid rgba(0,0,0,.06)}
-  .nav-inner{max-width:1080px;margin:0 auto;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between}
-  .logo{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
-  .nav-links{display:flex;align-items:center;gap:26px;font-size:13px;color:var(--ink-2)}
-  .nav-links a:hover{color:var(--ink)}
-  .nav-cta{background:var(--pink);color:#fff !important;padding:6px 16px;border-radius:980px;font-weight:600;transition:.25s}
-  .nav-cta:hover{filter:brightness(1.08)}
-  @media(max-width:760px){.nav-links a:not(.nav-cta){display:none}}
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
 
-  /* ---------- Hero ---------- */
-  .hero{background:linear-gradient(180deg,#fff 0%,var(--pink-soft) 100%);text-align:center;padding:96px 24px 0}
-  .eyebrow{font-size:15px;font-weight:600;color:var(--pink);letter-spacing:.02em}
-  .hero h1{font-size:clamp(44px,7.5vw,84px);font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:18px 0 20px}
-  .hero .sub{font-size:clamp(18px,2.4vw,24px);color:var(--ink-2);max-width:640px;margin:0 auto}
-  .cta{display:flex;flex-direction:column;align-items:center;gap:16px;margin:36px 0 10px}
-  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;transition:.25s}
-  .btn-primary{background:var(--blue);color:#fff;font-size:19px;padding:15px 42px;border-radius:980px}
-  .btn-primary:hover{background:#0077ed;transform:scale(1.02)}
-  .mini{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-  .btn-ghost{border:1px solid rgba(0,0,0,.15);color:var(--blue);font-size:15px;padding:10px 22px;border-radius:980px;background:#fff}
-  .btn-ghost:hover{background:rgba(0,113,227,.06)}
-  .legal-line{font-size:13px;color:var(--ink-2);margin-top:8px}
+    html {
+      scroll-behavior: smooth
+    }
 
-  /* ---------- 实机演示轮播 ---------- */
-  .showcase{margin:56px auto 0;max-width:460px}
-  .stage{position:relative;width:min(400px,86vw);margin:0 auto;border-radius:52px;overflow:hidden;
-         box-shadow:0 40px 90px rgba(238,45,120,.22),0 12px 30px rgba(0,0,0,.10);
-         background:#fff;touch-action:pan-y}
-  .slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;
-         opacity:0;transform:scale(1.04);transition:opacity .8s ease,transform 1.2s ease;pointer-events:none}
-  .slide.is-on{opacity:1;transform:scale(1);pointer-events:auto}
-  .stage .ratio{display:block;width:100%;aspect-ratio:1080/2160}
-  .nav-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:42px;height:42px;border-radius:50%;
-           border:none;cursor:pointer;font-size:22px;line-height:1;color:var(--ink);
-           background:rgba(255,255,255,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-           box-shadow:0 4px 14px rgba(0,0,0,.15);opacity:0;transition:.3s}
-  .nav-btn.prev{left:12px}.nav-btn.next{right:12px}
-  .stage:hover .nav-btn{opacity:1}
-  .nav-btn:hover{background:#fff}
-  .dots{display:flex;justify-content:center;gap:8px;margin-top:22px}
-  .dot{width:8px;height:8px;border-radius:980px;border:none;cursor:pointer;background:rgba(0,0,0,.18);transition:.35s;padding:0}
-  .dot.is-on{width:26px;background:var(--pink)}
-  .caption{margin-top:14px;font-size:16px;font-weight:600;color:var(--ink);transition:opacity .25s}
-  .stage-note{font-size:13px;color:var(--ink-2);margin-top:6px;margin-bottom:0}
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto
+      }
 
-  /* ---------- 通用 Section ---------- */
-  section{padding:96px 0}
-  .sec-head{text-align:center;margin-bottom:52px}
-  .sec-head .eyebrow{color:var(--ink-2);font-weight:600}
-  .sec-head h2{font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-.02em;margin-top:12px;line-height:1.15}
-  .sec-head p{color:var(--ink-2);font-size:19px;margin-top:14px;max-width:620px;margin-left:auto;margin-right:auto}
+      .reveal,
+      .card,
+      .step,
+      .fb-card,
+      .thanks-card,
+      .faq-item summary .material-symbols-rounded,
+      .showcase .carousel-indicators [data-bs-target] {
+        transition: none
+      }
+    }
 
-  /* ---------- 功能 Bento ---------- */
-  #features{background:#fff}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .card{background:var(--bg);border-radius:var(--radius-l);padding:34px 30px;transition:.3s}
-  .card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.08)}
-  .card .icon{font-size:34px;display:block;margin-bottom:16px}
-  .card h3{font-size:21px;font-weight:700;margin-bottom:8px}
-  .card p{font-size:15px;color:var(--ink-2)}
-  .card-wide{grid-column:span 3;display:flex;align-items:center;gap:32px;flex-wrap:wrap}
-  .card-wide .icon{font-size:52px;margin:0}
-  .card-wide h3{font-size:26px}
-  .card-wide p{font-size:16px;max-width:640px}
-  .badge{display:inline-block;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:980px;
-         padding:4px 14px;font-size:13px;font-weight:600;color:var(--ink);margin-top:12px;margin-right:8px}
-  @media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.card-wide{grid-column:span 2}}
-  @media(max-width:560px){.grid{grid-template-columns:1fr}.card-wide{grid-column:span 1}}
+    /* ---------- 无障碍 ---------- */
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 12px;
+      z-index: 1000;
+      background: var(--md-primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 0 0 12px 12px;
+      font-weight: 500;
+      transition: top .2s
+    }
 
-  /* ---------- 开始使用 ---------- */
-  #start{background:var(--bg)}
-  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-  .step{background:#fff;border-radius:var(--radius-m);padding:26px 20px;text-align:center;transition:.3s}
-  .step:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.08)}
-  .step-num{width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;font-weight:700;
-            display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
-  .step h4{font-size:16px;margin-bottom:6px}
-  .step p{font-size:13px;color:var(--ink-2)}
-  @media(max-width:960px){.steps{grid-template-columns:repeat(2,1fr)}.step:last-child{grid-column:span 2}}
-  @media(max-width:560px){.steps{grid-template-columns:1fr}.step:last-child{grid-column:span 1}}
+    .skip-link:focus {
+      top: 0
+    }
 
-  /* ---------- FAQ ---------- */
-  #faq{background:#fff}
-  .faq-list{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
-  .faq-item{background:var(--bg);border-radius:18px;overflow:hidden}
-  .faq-item summary{list-style:none;cursor:pointer;padding:20px 26px;font-weight:600;font-size:16px;
-                    display:flex;justify-content:space-between;align-items:center}
-  .faq-item summary::-webkit-details-marker{display:none}
-  .faq-item summary::after{content:"+";font-size:24px;font-weight:400;color:var(--ink-2);transition:.25s;line-height:1}
-  .faq-item[open] summary::after{transform:rotate(45deg)}
-  .faq-item .ans{padding:0 26px 22px;color:var(--ink-2);font-size:15px}
-  .faq-item .ans b{color:var(--ink)}
-  .faq-more{text-align:center;margin-top:32px;font-size:15px;color:var(--ink-2)}
-  .faq-more a{color:var(--pink);font-weight:600}
+    :focus-visible {
+      outline: 3px solid var(--md-primary);
+      outline-offset: 2px
+    }
 
-  /* ---------- 问题反馈 ---------- */
-  #feedback{background:var(--bg)}
-  .fb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .fb-card{background:#fff;border-radius:var(--radius-l);padding:36px 30px;text-align:center;
-           display:flex;flex-direction:column;align-items:center;transition:.3s}
-  .fb-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.08)}
-  .fb-card .icon{font-size:38px}
-  .fb-card h3{font-size:20px;margin:14px 0 8px}
-  .fb-card p{font-size:14px;color:var(--ink-2);flex:1}
-  .fb-card .go{color:var(--pink);font-weight:600;font-size:15px;margin-top:14px}
-  .fb-card .go:hover{text-decoration:underline}
-  .copy-btn{margin-top:14px;border:none;cursor:pointer;background:var(--pink);color:#fff;
-            font-weight:600;font-size:14px;padding:10px 22px;border-radius:980px;font-family:inherit;transition:.25s}
-  .copy-btn:hover{filter:brightness(1.08)}
-  .fb-tip{text-align:center;font-size:13px;color:var(--ink-2);margin-top:30px}
-  .fb-tip b{color:var(--ink)}
-  @media(max-width:860px){.fb-grid{grid-template-columns:1fr}}
+    body {
+      font-family: var(--font);
+      color: var(--md-on-surface);
+      background: var(--md-surface);
+      line-height: 1.7
+    }
 
-  /* ---------- 鸣谢 ---------- */
-  #thanks{background:linear-gradient(180deg,var(--pink-soft) 0%,#fff 100%)}
-  .thanks-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-  .thanks-card{background:#fff;border-radius:var(--radius-l);padding:38px 34px;transition:.3s;display:block}
-  .thanks-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(238,45,120,.12)}
-  .thanks-card .icon{font-size:40px}
-  .thanks-card h3{font-size:22px;margin:14px 0 8px}
-  .thanks-card p{color:var(--ink-2);font-size:15px;margin-bottom:18px}
-  .thanks-card .go{color:var(--pink);font-weight:600;font-size:15px}
-  .sub-link{font-size:13px;color:var(--blue);display:inline-block;margin-top:8px}
-  @media(max-width:720px){.thanks-grid{grid-template-columns:1fr}}
+    a {
+      color: inherit;
+      text-decoration: none
+    }
 
-  /* ---------- 页脚 ---------- */
-  footer{background:#f5f5f7;border-top:1px solid rgba(0,0,0,.08);padding:64px 0 48px;font-size:13px;color:var(--ink-2)}
-  .foot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;max-width:960px;margin:0 auto 40px}
-  .foot-grid h4{color:var(--ink);font-size:14px;margin-bottom:12px}
-  .foot-grid li{list-style:none;margin-bottom:8px}
-  .foot-grid a{color:var(--blue)}
-  .foot-note{text-align:center;line-height:1.9;max-width:760px;margin:0 auto}
-  .foot-note .heart{color:var(--pink)}
-  @media(max-width:860px){.foot-grid{grid-template-columns:1fr}}
+    .material-symbols-rounded {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+      user-select: none
+    }
 
-  /* ---------- 滚动进场动画 ---------- */
-  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
-  .reveal.on{opacity:1;transform:none}
-</style>
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px
+    }
+
+    /* ---------- MD3 排版 ---------- */
+    .display {
+      font-size: clamp(42px, 7vw, 76px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0
+    }
+
+    .headline {
+      font-size: clamp(28px, 4.5vw, 44px);
+      font-weight: 700;
+      line-height: 1.25
+    }
+
+    .title-l {
+      font-size: 22px;
+      font-weight: 700
+    }
+
+    .body-l {
+      font-size: 16px
+    }
+
+    .body-m {
+      font-size: 14px
+    }
+
+    .label-l {
+      font-size: 15px;
+      font-weight: 500
+    }
+
+    /* ---------- 按钮（基于 Bootstrap，仅覆盖色彩与圆角） ---------- */
+    .btn {
+      --bs-btn-border-radius: 100px;
+      --bs-btn-padding-x: 1.9rem;
+      --bs-btn-padding-y: .72rem;
+      --bs-btn-font-weight: 500;
+      --bs-btn-font-size: 1rem;
+      --bs-btn-focus-box-shadow: 0 0 0 .25rem rgba(184, 0, 78, .25)
+    }
+
+    .btn-primary {
+      --bs-btn-bg: var(--md-primary);
+      --bs-btn-border-color: var(--md-primary);
+      --bs-btn-hover-bg: #900045;
+      --bs-btn-hover-border-color: #900045;
+      --bs-btn-active-bg: #7a003b;
+      --bs-btn-active-border-color: #7a003b;
+      --bs-btn-disabled-bg: var(--md-primary);
+      --bs-btn-disabled-border-color: var(--md-primary)
+    }
+
+    .btn-tonal {
+      --bs-btn-color: var(--md-on-secondary-container);
+      --bs-btn-bg: var(--md-secondary-container);
+      --bs-btn-border-color: transparent;
+      --bs-btn-hover-color: var(--md-on-secondary-container);
+      --bs-btn-hover-bg: #ffc7d6;
+      --bs-btn-hover-border-color: transparent;
+      --bs-btn-active-color: var(--md-on-secondary-container);
+      --bs-btn-active-bg: #ffb8cb;
+      --bs-btn-active-border-color: transparent
+    }
+
+    .btn-outline-primary {
+      --bs-btn-color: var(--md-primary);
+      --bs-btn-border-color: var(--md-outline);
+      --bs-btn-hover-color: var(--md-on-primary-container);
+      --bs-btn-hover-bg: var(--md-primary-container);
+      --bs-btn-hover-border-color: var(--md-primary);
+      --bs-btn-active-color: var(--md-on-primary-container);
+      --bs-btn-active-bg: var(--md-primary-container);
+      --bs-btn-active-border-color: var(--md-primary)
+    }
+
+    /* ---------- 导航 ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: rgba(255, 248, 248, .85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--md-outline-variant)
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .logo .material-symbols-rounded {
+      color: var(--md-primary);
+      font-size: 24px
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--md-on-surface-variant)
+    }
+
+    .nav-links a:not(.nav-cta):hover {
+      color: var(--md-primary)
+    }
+
+    .nav-cta {
+      background: var(--md-primary);
+      color: #fff !important;
+      padding: 8px 22px;
+      border-radius: 100px;
+      font-weight: 500
+    }
+
+    @media(max-width:760px) {
+      .nav-links a:not(.nav-cta) {
+        display: none
+      }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      text-align: center;
+      padding: 88px 0 0;
+      background: radial-gradient(120% 90% at 50% 0%, var(--md-surface-container) 0%, var(--md-surface) 70%)
+    }
+
+    @media(min-width:992px) {
+      .hero {
+        text-align: left;
+        padding-bottom: 72px
+      }
+
+      .hero .sub,
+      .hero-text .cta-row {
+        margin-left: 0;
+        justify-content: flex-start
+      }
+    }
+
+    .eyebrow {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--md-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      padding: 6px 16px;
+      border-radius: 100px
+    }
+
+    .hero h1 {
+      margin: 24px 0 16px
+    }
+
+    .hero .sub {
+      font-size: clamp(16px, 2.2vw, 20px);
+      color: var(--md-on-surface-variant);
+      max-width: 560px;
+      margin: 0 auto
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 32px 0 10px
+    }
+
+    .legal-line {
+      font-size: 13px;
+      color: var(--md-on-surface-variant)
+    }
+
+    /* ---------- 实机演示轮播（Bootstrap Carousel 覆盖） ---------- */
+    .showcase {
+      margin: 56px auto 0;
+      max-width: 460px;
+      padding-bottom: 72px;
+      text-align: center
+    }
+
+    .stage {
+      width: min(400px, 86vw);
+      margin: 0 auto;
+      border-radius: 48px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(184, 0, 78, .18), 0 8px 24px rgba(0, 0, 0, .10);
+      background: var(--md-surface-container-low)
+    }
+
+    .stage .carousel-item img {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      object-position: top
+    }
+
+    .stage .carousel-control-prev,
+    .stage .carousel-control-next {
+      width: 44px;
+      height: 44px;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+      margin: 0 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .14);
+      color: var(--md-on-surface);
+      opacity: 0;
+      transition: opacity .3s, background .3s
+    }
+
+    .stage:hover .carousel-control-prev,
+    .stage:hover .carousel-control-next,
+    .stage .carousel-control-prev:focus-visible,
+    .stage .carousel-control-next:focus-visible {
+      opacity: 1
+    }
+
+    .stage .carousel-control-prev:hover,
+    .stage .carousel-control-next:hover {
+      background: #fff
+    }
+
+    .stage .carousel-control-prev {
+      left: 12px
+    }
+
+    .stage .carousel-control-next {
+      right: 12px
+    }
+
+    /* 隐藏 Bootstrap 默认箭头图标，用 Material Symbols 替代 */
+    .stage .carousel-control-prev-icon,
+    .stage .carousel-control-next-icon {
+      display: none
+    }
+
+    /* 指示点改为 MD3 药丸样式，置于轮播下方 */
+    .showcase .carousel-indicators {
+      position: static;
+      margin: 22px 0 0;
+      gap: 8px
+    }
+
+    .showcase .carousel-indicators [data-bs-target] {
+      width: 8px;
+      height: 8px;
+      border-radius: 100px;
+      border: none;
+      background: var(--md-outline-variant);
+      opacity: 1;
+      transition: width .35s, background .35s;
+      text-indent: 0
+    }
+
+    .showcase .carousel-indicators .active {
+      width: 26px;
+      background: var(--md-primary)
+    }
+
+    .caption {
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 500;
+      transition: opacity .25s
+    }
+
+    .stage-note {
+      font-size: 13px;
+      color: var(--md-on-surface-variant);
+      margin-top: 4px
+    }
+
+    /* ---------- 通用 Section ---------- */
+    section {
+      padding: 88px 0
+    }
+
+    .sec-head {
+      max-width: 640px;
+      margin: 0 auto 52px;
+      text-align: center
+    }
+
+    .sec-head .tag {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--md-primary);
+      letter-spacing: .06em
+    }
+
+    .sec-head h2 {
+      margin: 10px 0 12px
+    }
+
+    .sec-head p {
+      color: var(--md-on-surface-variant);
+      font-size: 17px
+    }
+
+    /* ---------- 功能卡片 ---------- */
+    #features {
+      background: var(--md-surface-container-low)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px
+    }
+
+    .card {
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-l);
+      padding: 28px;
+      transition: box-shadow .3s, transform .3s
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+    }
+
+    .card .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px
+    }
+
+    .card .icon-badge .material-symbols-rounded {
+      font-size: 26px
+    }
+
+    .card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px
+    }
+
+    .card p {
+      font-size: 15px;
+      color: var(--md-on-surface-variant)
+    }
+
+    .card-wide {
+      grid-column: span 3;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap
+    }
+
+    .card-wide .icon-badge {
+      margin: 0
+    }
+
+    .card-wide h3 {
+      font-size: 22px
+    }
+
+    .card-wide p {
+      font-size: 16px;
+      max-width: 620px
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--md-surface-container);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--md-on-surface-variant);
+      margin-top: 14px;
+      margin-right: 8px
+    }
+
+    @media(max-width:860px) {
+      .grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .card-wide {
+        grid-column: span 2
+      }
+    }
+
+    @media(max-width:560px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+
+      .card-wide {
+        grid-column: span 1
+      }
+    }
+
+    /* ---------- 开始使用 ---------- */
+    #start {
+      background: var(--md-surface)
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px
+    }
+
+    .step {
+      background: var(--md-surface-container-low);
+      border-radius: var(--radius-m);
+      padding: 26px 20px;
+      text-align: center;
+      transition: box-shadow .3s
+    }
+
+    .step:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .08)
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px
+    }
+
+    .step h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .step p {
+      font-size: 13px;
+      color: var(--md-on-surface-variant)
+    }
+
+    @media(max-width:960px) {
+      .steps {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .step:last-child {
+        grid-column: span 2
+      }
+    }
+
+    @media(max-width:560px) {
+      .steps {
+        grid-template-columns: 1fr
+      }
+
+      .step:last-child {
+        grid-column: span 1
+      }
+    }
+
+    /* ---------- FAQ ---------- */
+    #faq {
+      background: var(--md-surface-container-low)
+    }
+
+    .faq-list {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .faq-item {
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-m);
+      overflow: hidden
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 20px 24px;
+      font-weight: 500;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none
+    }
+
+    .faq-item summary .material-symbols-rounded {
+      color: var(--md-on-surface-variant);
+      transition: transform .25s;
+      flex-shrink: 0
+    }
+
+    .faq-item[open] summary .material-symbols-rounded {
+      transform: rotate(180deg)
+    }
+
+    .faq-item .ans {
+      padding: 0 24px 22px;
+      color: var(--md-on-surface-variant);
+      font-size: 15px
+    }
+
+    .faq-item .ans b {
+      color: var(--md-on-surface)
+    }
+
+    .faq-more {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 15px;
+      color: var(--md-on-surface-variant)
+    }
+
+    .faq-more a {
+      color: var(--md-primary);
+      font-weight: 500
+    }
+
+    /* ---------- 问题反馈 ---------- */
+    #feedback {
+      background: var(--md-surface)
+    }
+
+    .fb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px
+    }
+
+    .fb-card {
+      background: var(--md-surface-container-low);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-l);
+      padding: 32px 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: box-shadow .3s
+    }
+
+    .fb-card:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .08)
+    }
+
+    .fb-card .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .fb-card h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 16px 0 8px
+    }
+
+    .fb-card p {
+      font-size: 14px;
+      color: var(--md-on-surface-variant);
+      flex: 1
+    }
+
+    .fb-card .go {
+      color: var(--md-primary);
+      font-weight: 500;
+      font-size: 15px;
+      margin-top: 14px
+    }
+
+    .fb-card .go:hover {
+      text-decoration: underline
+    }
+
+    .copy-btn {
+      margin-top: 14px;
+      border: none;
+      cursor: pointer;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-weight: 500;
+      font-size: 14px;
+      padding: 10px 24px;
+      border-radius: 100px;
+      font-family: inherit
+    }
+
+    .fb-tip {
+      text-align: center;
+      font-size: 13px;
+      color: var(--md-on-surface-variant);
+      margin-top: 30px
+    }
+
+    .fb-tip b {
+      color: var(--md-on-surface)
+    }
+
+    @media(max-width:860px) {
+      .fb-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* ---------- 鸣谢 ---------- */
+    #thanks {
+      background: var(--md-surface-container-low)
+    }
+
+    .thanks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px
+    }
+
+    .thanks-card {
+      background: var(--md-surface-container-lowest);
+      border: 1px solid var(--md-outline-variant);
+      border-radius: var(--radius-l);
+      padding: 34px 30px;
+      transition: box-shadow .3s;
+      display: block
+    }
+
+    .thanks-card:hover {
+      box-shadow: 0 8px 24px rgba(184, 0, 78, .10)
+    }
+
+    .thanks-card .icon-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .thanks-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 16px 0 8px
+    }
+
+    .thanks-card p {
+      color: var(--md-on-surface-variant);
+      font-size: 15px;
+      margin-bottom: 16px
+    }
+
+    .thanks-card .go {
+      color: var(--md-primary);
+      font-weight: 500;
+      font-size: 15px
+    }
+
+    .sub-link {
+      font-size: 13px;
+      color: var(--md-primary);
+      display: inline-block;
+      margin-top: 8px
+    }
+
+    @media(max-width:720px) {
+      .thanks-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* ---------- 页脚 ---------- */
+    footer {
+      background: var(--md-surface-container);
+      padding: 56px 0 44px;
+      font-size: 13px;
+      color: var(--md-on-surface-variant)
+    }
+
+    .foot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      max-width: 960px;
+      margin: 0 auto 40px
+    }
+
+    .foot-grid h4 {
+      color: var(--md-on-surface);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px
+    }
+
+    .foot-grid li {
+      list-style: none;
+      margin-bottom: 8px
+    }
+
+    .foot-grid a {
+      color: var(--md-primary)
+    }
+
+    .foot-note {
+      text-align: center;
+      line-height: 1.9;
+      max-width: 760px;
+      margin: 0 auto
+    }
+
+    .foot-note .heart {
+      color: var(--md-primary);
+      font-variation-settings: 'FILL' 1
+    }
+
+    @media(max-width:860px) {
+      .foot-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* ---------- 滚动进场动画 ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .7s ease, transform .7s ease
+    }
+
+    .reveal.on {
+      opacity: 1;
+      transform: none
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- 导航 -->
-<nav class="nav">
-  <div class="nav-inner">
-    <span class="logo">🎀 七濑胡桃小组件</span>
-    <div class="nav-links">
-      <a href="#features">功能</a>
-      <a href="#start">开始使用</a>
-      <a href="#faq">常见问题</a>
-      <a href="#feedback">反馈</a>
-      <a href="#thanks">鸣谢</a>
-      <a href="https://menherachanfans.eu.org/七濑胡桃小组件.apk" class="nav-cta">下载</a>
-    </div>
-  </div>
-</nav>
+  <a class="skip-link" href="#main-content">跳转到主要内容</a>
 
-<!-- Hero -->
-<header class="hero">
-  <p class="eyebrow">Android · 桌面小组件 · v3.0 现已发布</p>
-  <h1>七濑胡桃，<br>住进你的桌面。</h1>
-  <p class="sub">一枚透明的小组件。时间与日期由系统驱动，31 张表情随手可换。</p>
-  <div class="cta">
-    <a href="https://menherachanfans.eu.org/七濑胡桃小组件.apk" class="btn btn-primary">⬇&nbsp; 下载</a>
-    <div class="mini">
-      <a href="https://github.com/XiaoTaiXianMoss/Menherawidght" class="btn btn-ghost">GitHub 仓库&nbsp;↗</a>
-      <a href="https://menherachanfans.eu.org/" target="_blank" rel="noopener" class="btn btn-ghost">粉丝站&nbsp;↗</a>
+  <!-- 导航 -->
+  <nav class="nav" aria-label="主导航">
+    <div class="nav-inner">
+      <span class="logo"><span class="material-symbols-rounded" aria-hidden="true">favorite</span>七濑胡桃小组件</span>
+      <div class="nav-links">
+        <a href="#features">功能</a>
+        <a href="#start">开始使用</a>
+        <a href="#faq">常见问题</a>
+        <a href="#feedback">反馈</a>
+        <a href="#thanks">鸣谢</a>
+        <a href="https://menherachanfans.eu.org/七濑胡桃小组件.apk" class="nav-cta">下载</a>
+      </div>
     </div>
-    <p class="legal-line">免费 · 开源（MIT）· 非官方粉丝之作</p>
-  </div>
+  </nav>
 
-  <!-- 实机演示轮播 -->
-  <div class="showcase reveal">
-    <div class="stage" id="stage">
-      <img class="slide is-on" src="https://t1.chatglm.cn/file/6b0bc5ae1dd093290e6b2a07.png?expired_at=1796365686&amp;sign=d8199d8004178fd1a8c0f42d62f52ac5&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：透明小组件与壁纸融为一体，胡桃攥着衣角">
-      <img class="slide" src="https://t1.chatglm.cn/file/6b0bc5affbdfe68c896a7f1b.png?expired_at=1796365686&amp;sign=0bf858f7410250e0b5a893d6c7a1a3c8&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：戴耳机听歌的胡桃表情">
-      <img class="slide" src="https://t1.chatglm.cn/file/6b0bc5aeb4dd0445a1afe807.png?expired_at=1796365686&amp;sign=4fd874548fa083426a8c14d40c6e4872&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：元气敬礼的胡桃，24 小时制显示 2:26">
-      <img class="slide" src="https://t1.chatglm.cn/file/6b0bc5af1dd093290e6b2a08.png?expired_at=1796365686&amp;sign=ae56cce4e6696104a0d03d31ba3f32e6&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：摊在地上摆烂的胡桃，零食散落一地">
-      <span class="ratio" aria-hidden="true"></span>
-      <button class="nav-btn prev" aria-label="上一张">‹</button>
-      <button class="nav-btn next" aria-label="下一张">›</button>
-    </div>
-    <div class="dots" id="dots">
-      <button class="dot is-on" aria-label="第 1 张"></button>
-      <button class="dot" aria-label="第 2 张"></button>
-      <button class="dot" aria-label="第 3 张"></button>
-      <button class="dot" aria-label="第 4 张"></button>
-    </div>
-    <p class="caption" id="caption">「胡桃+时间」· 透明设计，与壁纸浑然一体</p>
-    <p class="stage-note">实机演示 · HyperOS 真机截图</p>
-  </div>
-</header>
+  <!-- Hero -->
+  <header class="hero">
+    <div class="wrap">
+      <div class="row align-items-center g-lg-5">
 
-<!-- 功能 -->
-<section id="features">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">功能一览</p>
-      <h2>每个细节，都替你想到。</h2>
-      <p>安静、省电、好用。它只做一件事：让胡桃陪着你。</p>
+        <div class="col-lg-6 hero-text">
+          <h1 class="display-4">七濑胡桃，<br>住进你的桌面。</h1>
+          <p class="sub">一款透明的桌面小组件：显示时间与日期，31 种表情任选，随时换着用。</p>
+          <p class="eyebrow"><span class="material-symbols-rounded" style="font-size:16px" aria-hidden="true">new_releases</span>Android · 桌面小组件 · v3.0</p>
+
+          <div class="cta-row">
+            <!-- TODO 未来换成github release -->
+            <a href="https://menherachanfans.eu.org/七濑胡桃小组件.apk" class="btn btn-primary">
+              <span class="material-symbols-rounded" aria-hidden="true">download</span>下载 APK
+            </a>
+            <a href="https://github.com/XiaoTaiXianMoss/Menherawidght" class="btn btn-outline-primary">GitHub 仓库</a>
+          </div>
+          <p class="legal-line">免费 · 开源（MIT）· 非官方粉丝之作</p>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="showcase reveal">
+            <div class="stage carousel slide" id="stage" data-bs-ride="carousel" data-bs-interval="4200" data-bs-pause="hover" data-bs-touch="true">
+              <div class="carousel-inner">
+                <div class="carousel-item active"><img src="https://t1.chatglm.cn/file/6b0bc5ae1dd093290e6b2a07.png?expired_at=1796365686&amp;sign=d8199d8004178fd1a8c0f42d62f52ac5&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：透明小组件与壁纸融为一体，胡桃攥着衣角"></div>
+                <div class="carousel-item"><img src="https://t1.chatglm.cn/file/6b0bc5affbdfe68c896a7f1b.png?expired_at=1796365686&amp;sign=0bf858f7410250e0b5a893d6c7a1a3c8&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：戴耳机听歌的胡桃表情"></div>
+                <div class="carousel-item"><img src="https://t1.chatglm.cn/file/6b0bc5aeb4dd0445a1afe807.png?expired_at=1796365686&amp;sign=4fd874548fa083426a8c14d40c6e4872&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：元气敬礼的胡桃，24 小时制显示 2:26"></div>
+                <div class="carousel-item"><img src="https://t1.chatglm.cn/file/6b0bc5af1dd093290e6b2a08.png?expired_at=1796365686&amp;sign=ae56cce4e6696104a0d03d31ba3f32e6&amp;ext=png&amp;x-oss-process=image/resize,w_1080/format,webp" alt="实机演示：摊在地上摆烂的胡桃，零食散落一地"></div>
+              </div>
+              <button class="carousel-control-prev" type="button" data-bs-target="#stage" data-bs-slide="prev" aria-label="上一张"><span class="material-symbols-rounded">chevron_left</span></button>
+              <button class="carousel-control-next" type="button" data-bs-target="#stage" data-bs-slide="next" aria-label="下一张"><span class="material-symbols-rounded">chevron_right</span></button>
+            </div>
+            <div class="carousel-indicators">
+              <button type="button" data-bs-target="#stage" data-bs-slide-to="0" class="active" aria-label="第 1 张"></button>
+              <button type="button" data-bs-target="#stage" data-bs-slide-to="1" aria-label="第 2 张"></button>
+              <button type="button" data-bs-target="#stage" data-bs-slide-to="2" aria-label="第 3 张"></button>
+              <button type="button" data-bs-target="#stage" data-bs-slide-to="3" aria-label="第 4 张"></button>
+            </div>
+            <p class="caption" id="caption" aria-live="polite">「胡桃+时间」· 透明设计，与壁纸融为一体</p>
+            <p class="stage-note">实机演示 · HyperOS 真机截图</p>
+          </div>
+        </div>
+
+      </div>
     </div>
-    <div class="grid">
-      <div class="card reveal">
-        <span class="icon">🕒</span>
-        <h3>走时精准</h3>
-        <p>时间由系统 TextClock 直接驱动，每分钟自动更新，不驻留后台——省电，又安静。</p>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+
+  <!-- 功能 -->
+  <section id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="headline" id="features-title">主要功能</h2>
       </div>
-      <div class="card reveal">
-        <span class="icon">📅</span>
-        <h3>日期随行</h3>
-        <p>时间下方一行小字日期，字号随小组件同步缩放，怎么摆都协调。</p>
-      </div>
-      <div class="card reveal">
-        <span class="icon">🎀</span>
-        <h3>31 张表情</h3>
-        <p>添加时任选一款。白字黑字皆带柔和阴影，无论什么壁纸，都清晰可见。</p>
-      </div>
-      <div class="card reveal">
-        <span class="icon">↔️</span>
-        <h3>尺寸自由</h3>
-        <p>从 2×1 到 4×5 自由拉伸，字号实时自适应。大屏小屏，都能摆得好看。</p>
-      </div>
-      <div class="card reveal">
-        <span class="icon">🌗</span>
-        <h3>12 / 24 小时制</h3>
-        <p>在配置页一勾即可；或直接点按桌面上的时间，即时切换，全局生效。</p>
-      </div>
-      <div class="card reveal">
-        <span class="icon">🗂️</span>
-        <h3>配置弹层</h3>
-        <p>编辑页自底部滑出，高度随手可调；分组折叠收纳，一屏尽览。</p>
-      </div>
-      <div class="card card-wide reveal">
-        <span class="icon">🆕</span>
-        <div>
-          <h3>广泛适配</h3>
-          <p>兼容 Android 5.0+ 与 HarmonyOS 4.2 等定制桌面。老设备与新款机型，几乎人人都装得上。</p>
-          <span class="badge">Android 5.0+</span>
-          <span class="badge">HarmonyOS 4.2</span>
+      <div class="grid">
+        <div class="card reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">layers</span></div>
+          <h3>透明设计</h3>
+          <p>无底色，直接叠在壁纸上，胡桃就像画在桌面上的。</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">schedule</span></div>
+          <h3>时间与日期</h3>
+          <p>时间下方带一行小字日期，每分钟自动更新，不驻留后台。</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">mood</span></div>
+          <h3>31 种表情</h3>
+          <p>添加时任选一款；也可以开启自动轮播，让胡桃按间隔自己换表情。</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">open_with</span></div>
+          <h3>尺寸自由</h3>
+          <p>2×1 到 4×5 自由拉伸，字号随尺寸自适应缩放。</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">update</span></div>
+          <h3>12 / 24 小时制</h3>
+          <p>配置页一勾即可；点按桌面上的时间，也能即时切换。</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">tune</span></div>
+          <h3>随时改配置</h3>
+          <p>长按小组件进入配置页，改完即存即生效，无需重新添加。</p>
+        </div>
+        <div class="card card-wide reveal">
+          <div class="icon-badge"><span class="material-symbols-rounded" style="font-size:30px" aria-hidden="true">devices</span></div>
+          <div>
+            <h3>广泛适配</h3>
+            <p>兼容 Android 5.0+ 与 HarmonyOS 4.2 等定制桌面，老设备也能装。</p>
+            <span class="badge">Android 5.0+</span>
+            <span class="badge">HarmonyOS 4.2</span>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- 开始使用 -->
-<section id="start">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">开始使用</p>
-      <h2>五步，让胡桃住进你的桌面。</h2>
-    </div>
-    <div class="steps">
-      <div class="step reveal"><div class="step-num">1</div><h4>允许安装</h4><p>在系统设置中允许安装「未知来源应用」。</p></div>
-      <div class="step reveal"><div class="step-num">2</div><h4>安装 APK</h4><p>安装「七濑胡桃小组件.apk」。</p></div>
-      <div class="step reveal"><div class="step-num">3</div><h4>找到它</h4><p>长按桌面空白处，进入「小组件」，找到「七濑胡桃」。</p></div>
-      <div class="step reveal"><div class="step-num">4</div><h4>挑选配置</h4><p>选「胡桃+时间」或「胡桃纯图」，挑表情、文字颜色与制式，轻点完成。</p></div>
-      <div class="step reveal"><div class="step-num">5</div><h4>随时回看</h4><p>桌面点开「七濑胡桃」，随时回看这份说明。</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 常见问题 -->
-<section id="faq">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">支持</p>
-      <h2>常见问题。</h2>
-    </div>
-    <div class="faq-list reveal">
-      <details class="faq-item"><summary>小组件列表里没有「七濑胡桃」？</summary>
-        <div class="ans">部分系统（如 HyperOS、ColorOS）首次安装后不会立即刷新列表。<b>重新安装一次</b>即可解决；也可以重启桌面后稍候再试。</div></details>
-      <details class="faq-item"><summary>时间停住了？</summary>
-        <div class="ans">时间由系统控件直接驱动，通常无需干预。若停走请参考下一条；表情轮播依赖后台，严格省电策略下可能略有延迟。</div></details>
-      <details class="faq-item"><summary>时间显示不准？</summary>
-        <div class="ans">请在系统设置中允许本应用<b>自启动</b>，并<b>关闭省电 / 电池优化</b>。部分 ROM 在激进省电下会冻结桌面进程，放行之后，时间与轮播都会更稳定。</div></details>
-      <details class="faq-item"><summary>如何切换 12 / 24 小时制？</summary>
-        <div class="ans">在配置页勾选「24 小时制」；或直接点按桌面上的时间，即时切换，全局生效。</div></details>
-      <details class="faq-item"><summary>日期行可以关掉吗？</summary>
-        <div class="ans">关闭「显示时间」后，时间与日期一同隐藏；日期没有独立开关。</div></details>
-      <details class="faq-item"><summary>长按没有「编辑」入口？</summary>
-        <div class="ans">标准桌面长按小组件即可看到「编辑 / 设置」。鸿蒙等定制桌面若未显示，请先在配置页开启<b>「小组件编辑按钮」</b>（默认关闭），随后小组件右上角会出现齿轮图标，点按直接进入配置页，保存即时生效。</div></details>
-      <details class="faq-item"><summary>配置页为何只显示分组标题？</summary>
-        <div class="ans">设置以折叠分组呈现：轻点标题展开，再点收起，默认展开「选择表情」。</div></details>
-      <details class="faq-item"><summary>表情可以换吗？</summary>
-        <div class="ans">可以。长按小组件进入配置页，当前表情与设置已自动带入，改完即存即生效，无需重新添加。开启「自动轮播」后，表情按设定间隔轮换。</div></details>
-    </div>
-    <p class="faq-more reveal">没找到答案？<a href="#feedback">提交 Bug 反馈 →</a></p>
-  </div>
-</section>
-
-<!-- 问题反馈 -->
-<section id="feedback">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">反馈</p>
-      <h2>遇到 Bug？告诉我们。</h2>
-      <p>你的每一条反馈，都会让小胡桃变得更好。</p>
-    </div>
-    <div class="fb-grid reveal">
-      <div class="fb-card">
-        <span class="icon">🐞</span>
-        <h3>GitHub Issues</h3>
-        <p>提交可复现的 Bug 报告与功能建议，我们会在仓库中持续跟进。</p>
-        <a class="go" href="https://github.com/XiaoTaiXianMoss/Menherawidght">前往仓库 ↗</a>
+  <!-- 开始使用 -->
+  <section id="start">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="headline">开始使用</h2>
       </div>
-      <div class="fb-card">
-        <span class="icon">✉️</span>
-        <h3>邮件反馈</h3>
-        <p>写清问题描述并附上截图，邮件直达作者，适合较详细的反馈。</p>
-        <a class="go" href="mailto:1328365109@qq.com">1328365109@qq.com ↗</a>
-      </div>
-      <div class="fb-card">
-        <span class="icon">💬</span>
-        <h3>QQ 联系</h3>
-        <p>添加好友请备注「胡桃小组件反馈」，反馈直达作者本人。</p>
-        <button class="copy-btn" data-copy="1328365109">QQ：1328365109 · 点击复制</button>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">1</div>
+          <h4>允许安装</h4>
+          <p>在系统设置中允许安装「未知来源应用」。</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">2</div>
+          <h4>安装 APK</h4>
+          <p>安装「七濑胡桃小组件.apk」。</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">3</div>
+          <h4>找到它</h4>
+          <p>长按桌面空白处，进入「小组件」，找到「七濑胡桃」。</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">4</div>
+          <h4>挑选配置</h4>
+          <p>选「胡桃+时间」或「胡桃纯图」，挑表情、文字颜色与制式。</p>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">5</div>
+          <h4>随时调整</h4>
+          <p>长按小组件即可重新打开配置页，改完即生效。</p>
+        </div>
       </div>
     </div>
-    <p class="fb-tip reveal">反馈时建议附上：<b>设备型号</b> · <b>系统版本</b> · <b>问题截图</b> · <b>复现步骤</b>，能帮我们更快定位。</p>
-  </div>
-</section>
+  </section>
 
-<!-- 鸣谢 -->
-<section id="thanks">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <p class="eyebrow">鸣谢</p>
-      <h2>站在爱好者的肩膀上。</h2>
-      <p>感谢创作者与社区的分享，让这只小胡桃来到你的桌面。</p>
+  <!-- 常见问题 -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="headline">常见问题</h2>
+      </div>
+      <div class="faq-list reveal">
+        <details class="faq-item">
+          <summary>小组件列表里没有「七濑胡桃」？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">部分系统（如 HyperOS、ColorOS）首次安装后不会立即刷新列表。<b>重新安装一次</b>即可解决；也可以重启桌面后稍候再试。</div>
+        </details>
+        <details class="faq-item">
+          <summary>时间停住了？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">时间由桌面时钟控件维护，通常无需干预。若停走请参考下一条；表情轮播依赖后台，严格省电策略下可能略有延迟。</div>
+        </details>
+        <details class="faq-item">
+          <summary>时间显示不准？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">请在系统设置中允许本应用<b>自启动</b>，并<b>关闭省电 / 电池优化</b>。部分系统在激进省电下会冻结桌面进程，放行之后，时间与轮播都会更稳定。</div>
+        </details>
+        <details class="faq-item">
+          <summary>如何切换 12 / 24 小时制？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">在配置页勾选「24 小时制」；或直接点按桌面上的时间，即时切换，全局生效。</div>
+        </details>
+        <details class="faq-item">
+          <summary>日期行可以关掉吗？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">关闭「显示时间」后，时间与日期一同隐藏；日期没有独立开关。</div>
+        </details>
+        <details class="faq-item">
+          <summary>长按没有「编辑」入口？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">标准桌面长按小组件即可看到「编辑 / 设置」。鸿蒙等定制桌面若未显示，请先在配置页开启<b>「小组件编辑按钮」</b>（默认关闭），随后小组件右上角会出现齿轮图标，点按直接进入配置页。</div>
+        </details>
+        <details class="faq-item">
+          <summary>表情可以换吗？<span class="material-symbols-rounded" aria-hidden="true">expand_more</span></summary>
+          <div class="ans">可以。长按小组件进入配置页，当前表情与设置已自动带入，改完即存即生效。开启「自动轮播」后，表情按设定间隔轮换。</div>
+        </details>
+      </div>
+      <p class="faq-more reveal">没找到答案？<a href="#feedback">提交反馈 →</a></p>
     </div>
-    <div class="thanks-grid reveal">
-      <a class="thanks-card" href="https://menherachanfans.eu.org/" target="_blank" rel="noopener">
-        <span class="icon">🌸</span>
-        <h3>七濑胡桃粉丝站</h3>
-        <p>汇集表情包、壁纸、漫画、音乐和故事的整理小站，我们都爱七濑胡桃！</p>
-        <span class="go">menherachanfans.eu.org ↗</span>
-      </a>
-      <a class="thanks-card" href="https://pd.qq.com/s/6no7lv0fu" target="_blank" rel="noopener">
-        <span class="icon">💬</span>
-        <h3>QQ 频道</h3>
-        <p>粉丝聚集地，表情包仓库与日常闲聊都在这里。</p>
-        <span class="go">进入频道 ↗</span>
-        <br>
-        <span class="sub-link">表情包频道：pd.qq.com/s/Ngii45jols ↗</span>
-      </a>
-    </div>
-  </div>
-</section>
+  </section>
 
-<!-- 页脚 / 协议 -->
-<footer>
-  <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <h4>链接</h4>
-        <ul>
-          <li><a href="https://menherachanfans.eu.org/七濑胡桃小组件.apk">下载安装包</a></li>
-          <li><a href="https://github.com/XiaoTaiXianMoss/Menherawidght">GitHub 仓库</a></li>
-          <li><a href="https://menherachanfans.eu.org/" target="_blank" rel="noopener">七濑胡桃粉丝站</a></li>
-          <li><a href="https://pd.qq.com/s/6no7lv0fu" target="_blank" rel="noopener">QQ 频道</a></li>
-        </ul>
+  <!-- 问题反馈 -->
+  <section id="feedback">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="headline">遇到问题？</h2>
+        <p>反馈时建议附上设备型号、系统版本、截图与复现步骤。</p>
       </div>
-      <div>
-        <h4>反馈</h4>
-        <ul>
-          <li><a href="mailto:1328365109@qq.com">邮箱：1328365109@qq.com</a></li>
-          <li><a href="#feedback">QQ：1328365109（备注「胡桃反馈」）</a></li>
-          <li><a href="https://github.com/XiaoTaiXianMoss/Menherawidght/issues">GitHub Issues</a></li>
-        </ul>
+      <div class="fb-grid reveal">
+        <div class="fb-card">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">bug_report</span></div>
+          <h3>GitHub Issues</h3>
+          <p>提交可复现的 Bug 报告与功能建议，在仓库中持续跟进。</p>
+          <a class="go" href="https://github.com/XiaoTaiXianMoss/Menherawidght">前往仓库 ↗</a>
+        </div>
+        <div class="fb-card">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">mail</span></div>
+          <h3>邮件反馈</h3>
+          <p>写清问题描述并附上截图，适合较详细的反馈。</p>
+          <a class="go" href="mailto:1328365109@qq.com">1328365109@qq.com ↗</a>
+        </div>
+        <div class="fb-card">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">chat</span></div>
+          <h3>QQ 联系</h3>
+          <p>添加好友请备注「胡桃小组件反馈」。</p>
+          <button class="copy-btn" data-copy="1328365109" aria-live="polite">复制 QQ 号</button>
+        </div>
       </div>
-      <div>
-        <h4>版权与许可</h4>
+    </div>
+  </section>
+
+  <!-- 鸣谢 -->
+  <section id="thanks">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="headline">友情链接</h2>
+      </div>
+      <div class="thanks-grid reveal">
+        <a class="thanks-card" href="https://menherachanfans.eu.org/" target="_blank" rel="noopener">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">local_florist</span></div>
+          <h3>七濑胡桃粉丝站</h3>
+          <p>汇集表情包、壁纸、漫画、音乐和故事的整理小站。</p>
+          <span class="go">menherachanfans.eu.org ↗</span>
+        </a>
+        <a class="thanks-card" href="https://pd.qq.com/s/6no7lv0fu" target="_blank" rel="noopener">
+          <div class="icon-badge"><span class="material-symbols-rounded" aria-hidden="true">forum</span></div>
+          <h3>QQ 频道</h3>
+          <p>粉丝聚集地，表情包仓库与日常闲聊都在这里。</p>
+          <span class="go">进入频道 ↗</span>
+          <br>
+          <span class="sub-link">表情包频道：pd.qq.com/s/Ngii45jols ↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section id="copyright">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 class="headline">版权与许可</h2>
+      </div>
+      <div class="card">
+
         <ul>
           <li>本项目源代码以 <b>MIT License</b> 开源发布</li>
           <li>本作品为<b>非官方粉丝之作</b>，仅供个人使用</li>
+          <li>「七濑胡桃（七瀬くるみ / Menhera-chan）」角色及其表情的著作权归原权利方所有，本页面与小组件仅为爱好者制作，与原作者及任何官方主体无关联。</li>
+          <li>若内容涉及侵权，请联系我们（<a href="mailto:1328365109@qq.com">1328365109@qq.com</a>），我们将及时处理</li>
           <li>禁止任何形式的商业用途</li>
         </ul>
       </div>
     </div>
-    <p class="foot-note">
-      「七濑胡桃（七瀬くるみ / Menhera-chan）」角色及其表情的著作权归原权利方所有，本页面与小组件仅为爱好者制作，与原作者及任何官方主体无关联。<br>
-      若内容涉及侵权，请联系我们（<a href="mailto:1328365109@qq.com">1328365109@qq.com</a>），我们将及时处理。<br><br>
-      © 2026 七濑胡桃小组件 · Made with <span class="heart">♥</span> by fans · v3.0
-    </p>
-  </div>
-</footer>
+  </section>
 
-<script>
-  /* ---------- 实机演示轮播 ---------- */
-  const slides  = [...document.querySelectorAll('.slide')];
-  const dots    = [...document.querySelectorAll('.dot')];
-  const capEl   = document.getElementById('caption');
-  const stage   = document.getElementById('stage');
-  const captions = [
-    '「胡桃+时间」· 透明设计，与壁纸浑然一体',
-    '31 张表情 · 总有一张说中你的心情',
-    '系统时钟驱动 · 每分钟自动更新，走时精准',
-    '尺寸自由 · 2×1 到 4×5，怎么摆都好看'
-  ];
-  let cur = 0, timer = null;
+  </main>
 
-  function go(i){
-    slides[cur].classList.remove('is-on');
-    dots[cur].classList.remove('is-on');
-    cur = (i + slides.length) % slides.length;
-    slides[cur].classList.add('is-on');
-    dots[cur].classList.add('is-on');
-    capEl.style.opacity = 0;
-    setTimeout(()=>{ capEl.textContent = captions[cur]; capEl.style.opacity = 1; }, 220);
-  }
-  const next = () => go(cur + 1);
-  const prev = () => go(cur - 1);
+  <!-- 页脚 / 协议 -->
+  <footer>
+    <div class="wrap">
+      <p class="foot-note">
 
-  function startAuto(){ stopAuto(); timer = setInterval(next, 4200); }
-  function stopAuto(){ if(timer){ clearInterval(timer); timer = null; } }
-  function resetAuto(){ startAuto(); }
+        © 2026 · Made with <span class="heart material-symbols-rounded" aria-hidden="true">favorite</span> by fans · Web site designed by Geticer
+      </p>
+    </div>
+  </footer>
 
-  dots.forEach((d,i)=> d.addEventListener('click', ()=>{ go(i); resetAuto(); }));
-  document.querySelector('.nav-btn.next').addEventListener('click', ()=>{ next(); resetAuto(); });
-  document.querySelector('.nav-btn.prev').addEventListener('click', ()=>{ prev(); resetAuto(); });
-  stage.addEventListener('mouseenter', stopAuto);   // 桌面端悬停暂停
-  stage.addEventListener('mouseleave', startAuto);
-
-  // 移动端手势滑动
-  let sx = 0;
-  stage.addEventListener('touchstart', e=>{ sx = e.touches[0].clientX; stopAuto(); }, {passive:true});
-  stage.addEventListener('touchend', e=>{
-    const dx = e.changedTouches[0].clientX - sx;
-    if(Math.abs(dx) > 40){ dx < 0 ? next() : prev(); }
-    startAuto();
-  }, {passive:true});
-
-  startAuto();
-
-  /* ---------- QQ 一键复制 ---------- */
-  document.querySelectorAll('.copy-btn').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      const text = btn.dataset.copy;
-      try{
-        await navigator.clipboard.writeText(text);
-      }catch(e){
-        const t = document.createElement('textarea');
-        t.value = text; document.body.appendChild(t);
-        t.select(); document.execCommand('copy'); t.remove();
-      }
-      const original = btn.textContent;
-      btn.textContent = '已复制 ✓';
-      setTimeout(()=> btn.textContent = original, 1500);
+  <script>
+    /* ---------- 轮播说明文字（轮播本体由 Bootstrap Carousel 驱动） ---------- */
+    const capEl = document.getElementById('caption');
+    const stageEl = document.getElementById('stage');
+    const captions = [
+      '「胡桃+时间」· 透明设计，与壁纸融为一体',
+      '31 种表情 · 总有一张说中你的心情',
+      '时间与日期 · 每分钟自动更新',
+      '尺寸自由 · 2×1 到 4×5'
+    ];
+    stageEl.addEventListener('slid.bs.carousel', e => {
+      capEl.style.opacity = 0;
+      setTimeout(() => { capEl.textContent = captions[e.to]; capEl.style.opacity = 1; }, 220);
     });
-  });
 
-  /* ---------- 滚动进场动画 ---------- */
-  const io = new IntersectionObserver(es=>es.forEach(e=>{
-    if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
-  }),{threshold:.12});
-  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-</script>
+    /* 用户偏好减少动态效果时，停用轮播自动播放（保留手动切换） */
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      window.addEventListener('load', () => {
+        bootstrap.Carousel.getOrCreateInstance(stageEl, { interval: false });
+      });
+    }
+
+    /* ---------- QQ 一键复制 ---------- */
+    document.querySelectorAll('.copy-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const t = document.createElement('textarea');
+          t.value = text; document.body.appendChild(t);
+          t.select(); document.execCommand('copy'); t.remove();
+        }
+        const original = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        setTimeout(() => btn.textContent = original, 1500);
+      });
+    });
+
+    /* ---------- 滚动进场动画（尊重系统"减少动态效果"设置） ---------- */
+    const reveals = [...document.querySelectorAll('.reveal')];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // 用户偏好减少动画：直接显示全部内容
+      reveals.forEach(el => el.classList.add('on'));
+    } else {
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+      }), { threshold: .12 });
+      reveals.forEach(el => io.observe(el));
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
