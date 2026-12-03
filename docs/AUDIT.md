@@ -28,12 +28,17 @@
 - 位置：`res/xml/menhera_time_widget_info.xml:2`、`res/xml/menhera_plain_widget_info.xml:2` 均无 `previewImage`（v28 也没有 `previewLayout`）
 - 影响：桌面选择器中显示的是 initialLayout 的默认渲染（TextClock 显示基准值），观感差，直接影响添加转化。这是对外观出卖影响最大的缺口。
 
+**2b. PendingIntent 缺少 MUTABLE / IMMUTABLE 标志（疑似 S+ 添加小组件失效根因）**
+- 位置：`MenheraBaseWidgetProvider.smali` 的 `flag()`（约 L280-298）：API 23+ 使用 `FLAG_UPDATE_CURRENT | FLAG_CANCEL_CURRENT`（0x0C000000），更早版本仅 `FLAG_UPDATE_CURRENT`
+- 影响：targetSdk 34 下，Android 12+ 系统要求创建 PendingIntent 必须显式指定 `FLAG_IMMUTABLE` 或 `FLAG_MUTABLE`，否则抛 IllegalArgumentException → 添加小组件 / 点按表情 / 齿轮全部失效。assets/README.md v2.8 记录声称"FLAG_IMMUTABLE 按系统版本条件使用"，但 v3.0 的 smali 中未体现（可能为后续补丁回退丢失）。
+- 建议：`flag()` 改为 `FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`（API 23+），修复后需在 Android 12+ 真机回归。
+
 ### 🟡 中等
 
-**3. 走时机制三轨冗余**
+**3. 走时三轨机制的设计权衡与残留风险**
 - 位置：`MenheraBaseWidgetProvider.smali:962-1074`（TICK / CYCLE 闹钟调度）、L552-604（SimpleDateFormat 渲染）
-- 说明：README 宣称"TextClock 驱动不驻留后台"，实际是 TextClock 自走 + 自建分钟级闹钟 + `setTextViewText` 三轨并行。`setTextViewText` 会覆盖 TextClock 的格式自走行为，闹钟反而成为必需品；Android 12+ 拒绝精确闹钟时降级 `setWindow()`，Doze 下分钟级走时可能滞后。
-- 建议：收敛为 TextClock 单轨，TICK 仅服务轮播 fallback。
+- 说明：TextClock 自走 + TICK 分钟闹钟兜底 + 渲染时 SimpleDateFormat 三轨并存，属于有意的双保险设计（v5.4 迁移 TextClock、v2.8 加 TICK 兜底，见 assets/README.md 版本记录）；但 `setTextViewText` 会覆盖 TextClock 的格式自走行为，闹钟成为事实上的必需品。Android 12+ 拒绝精确闹钟时降级 `setWindow()`，Doze 下分钟级走时可能滞后，TextClock 可部分缓解。
+- 建议：明确以 TextClock 为主轨，TICK 仅在渲染覆盖文本 / 轮播 fallback 时生效，降低耗电与滞后概率。
 
 **4. Receiver 全部 `exported="true"` 且接受自定义 action**
 - 位置：`AndroidManifest.xml:15-18`（`NEXT` / `TICK` / `CYCLE` / `FORMAT`）
@@ -82,14 +87,15 @@
 
 ## 四、优先级修复建议
 
-1. **P0**：补 `previewImage`（31 张表情合成图即可）+ v28 `previewLayout` —— 成本最低、观感收益最大。
-2. **P0**：补 `onDeleted` 清理 per-widget prefs；实现 `onRestored` 做 ID 迁移；或将 `allowBackup` 关闭避免半吊子恢复。
-3. **P1**：面板高度持久化到 WidgetPrefs（UP 时写回、onCreate 读回）；SheetDragger 增加 VelocityTracker + 松手动画。
-4. **P1**：widget receiver `exported` 改 `false`；走时收敛到 TextClock 单轨。
-5. **P2**：全局项（24h / 轮播 / 随机）从 per-widget 配置页拆出，或加"应用到全部"提示；activity_config 补 contentDescription / labelFor。
+1. **P0**：修 `flag()` 补 `FLAG_IMMUTABLE`（2b 条），这是功能性 bug。
+2. **P0**：补 `previewImage`（31 张表情合成图即可）+ v28 `previewLayout` —— 成本最低、观感收益最大。
+3. **P0**：补 `onDeleted` 清理 per-widget prefs；实现 `onRestored` 做 ID 迁移；或将 `allowBackup` 关闭避免半吊子恢复。
+4. **P1**：面板高度持久化到 WidgetPrefs（UP 时写回、onCreate 读回）；SheetDragger 增加 VelocityTracker + 松手动画。
+5. **P1**：widget receiver `exported` 改 `false`；走时明确以 TextClock 为主轨。
+6. **P2**：全局项（24h / 轮播 / 随机）从 per-widget 配置页拆出，或加"应用到全部"提示；activity_config 补 contentDescription / labelFor。
 
 ## 五、后续迭代方向
 
-- **根治可维护性**：smali 工程只适合打补丁，建议按现行为反推 Java 源码工程重建（类名 / 行为已完全摸清，工作量约一天），从干净源码建立 git 仓库。
+- **根治可维护性**：smali 工程只适合打补丁，建议按现行为反推 Java 源码工程重建（类名 / 行为已完全摸清，工作量约一天），从干净源码建立 git 仓库。assets/README.md 中已记录原工程的完整 Java 结构（`app/src/main/java/com/menhera/widget/` 下 7 个类 + Gradle + R8），可作为重建蓝本。
 - **新功能候选**：日期行显隐开关；字色扩展为色板；表情分组；点击行为扩展（打开配置 / 换表情 / 自定义）。
 - **工程卫生**：index.html 与 assets/readme.html 单一来源化（构建脚本二选一生成）。
