@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  导航图标:配置(tune / sliders 调节类)
+  来源: Material Design Icons - tune
+  图标页: https://pictogrammers.com/library/mdi/icon/tune/
+  原始 SVG: https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/tune.svg
+  许可证: Apache License 2.0
+  风格: filled, 24x24 viewBox, 与其余 3 个导航图标同套同风格
+  转换: SVG path d 属性直接映射 VectorDrawable android:pathData(fill 路径,无 stroke)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z" />
+</vector>

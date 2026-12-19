@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">桌上胡桃</string>
+    <string name="widget_time_label">胡桃时间版</string>
+    <string name="widget_plain_label">胡桃纯表情</string>
+    <string name="widget_horizontal_label">横置小胡桃</string>
+    <string name="widget_time_description">点击切换胡桃表情,点击时间切换 12/24 小时制</string>
+    <string name="widget_plain_description">胡桃纯表情(无时间)</string>
+    <string name="widget_horizontal_description">横置布局(4×2):左侧时间、右侧胡桃表情,点击表情可切换</string>
+    <string name="character_desc">七濑胡桃</string>
+    <string name="edit_desc">编辑</string>
+</resources>

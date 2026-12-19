@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 图标背景色:与胡桃图同色系的柔和粉 -->
+    <color name="ic_launcher_background">#FFF3E0F5</color>
+
+    <!-- 配置页窗口兜底底色:极淡的暗色(Compose 首帧前也不至于全透明看不见) -->
+    <color name="config_backdrop">#26000000</color>
+</resources>

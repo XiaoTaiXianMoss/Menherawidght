@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 开机重启闹钟 / 精确闹钟(轮播与走时),权限与原版一致 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MenheraWidget">
+
+        <!-- 胡桃时间版 -->
+        <receiver
+            android:name=".widget.TimeWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_time_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.appwidget.action.APPWIDGET_OPTIONS_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="com.menhera.widget.NEXT" />
+                <action android:name="com.menhera.widget.TICK" />
+                <action android:name="com.menhera.widget.CYCLE" />
+                <action android:name="com.menhera.widget.FORMAT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/menhera_time_widget_info" />
+        </receiver>
+
+        <!-- 胡桃纯表情 -->
+        <receiver
+            android:name=".widget.PlainWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_plain_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.appwidget.action.APPWIDGET_OPTIONS_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="com.menhera.widget.NEXT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/menhera_plain_widget_info" />
+        </receiver>
+
+        <!-- 横置 时间+表情(4×2) -->
+        <receiver
+            android:name=".widget.HorizontalWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_horizontal_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.appwidget.action.APPWIDGET_OPTIONS_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="com.menhera.widget.NEXT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/menhera_horizontal_widget_info" />
+        </receiver>
+
+        <!-- 开机/升级后重启闹钟链 -->
+        <receiver
+            android:name=".widget.BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 入口页(控制台):打开 App 后进入,含液态玻璃胶囊导航 -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|density|fontScale"
+            android:exported="true"
+            android:theme="@style/Theme.MenheraWidget">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Compose 配置页:齿轮编辑入口(浮在桌面上的抽屉) -->
+        <activity
+            android:name=".ui.ConfigActivity"
+            android:taskAffinity=":config"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.MenheraWidget.Config">
+            <intent-filter>
+                <action android:name="com.menhera.widget.EDIT_CONFIG" />
+            </intent-filter>
+        </activity>
+
+        <!-- 首次添加「胡桃时间版」时,系统按 appwidget_info 的 android:configure 拉起 -->
+        <activity
+            android:name=".ui.TimeConfigActivity"
+            android:taskAffinity=":config"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.MenheraWidget.Config">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- 首次添加「胡桃纯表情」时的配置入口 -->
+        <activity
+            android:name=".ui.PlainConfigActivity"
+            android:taskAffinity=":config"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.MenheraWidget.Config">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- 首次添加「横置 时间+表情」时的配置入口 -->
+        <activity
+            android:name=".ui.HorizontalConfigActivity"
+            android:taskAffinity=":config"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.MenheraWidget.Config">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

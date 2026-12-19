@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  导航图标:关于(info / info-circle)
+  来源: Material Design Icons - information
+  图标页: https://pictogrammers.com/library/mdi/icon/information/
+  原始 SVG: https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/information.svg
+  许可证: Apache License 2.0
+  风格: filled, 24x24 viewBox, 与其余 3 个导航图标同套同风格
+  转换: SVG path d 属性直接映射 VectorDrawable android:pathData(fill 路径,无 stroke)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" />
+</vector>

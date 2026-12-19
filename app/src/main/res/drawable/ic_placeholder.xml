@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 表情占位图:粉底圆形简笔画,后续替换为 31 张表情 webp/png -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- 脸 -->
+    <path
+        android:fillColor="#FF6FA5"
+        android:pathData="M50,50m-38,0a38,38 0 1,0 76,0a38,38 0 1,0 -76,0" />
+
+    <!-- 眼睛 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,44a3,4.5 0 1,0 6,0a3,4.5 0 1,0 -6,0 M58,44a3,4.5 0 1,0 6,0a3,4.5 0 1,0 -6,0" />
+
+    <!-- 嘴 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M40,58 q10,7 20,0" />
+</vector>

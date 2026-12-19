@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose 页面使用系统 Material 主题即可,无需引入 AppCompat -->
+    <style name="Theme.MenheraWidget" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!--
+        配置页主题:半透明窗口,抽屉浮在桌面之上(能透出壁纸/图标)。
+
+        与旧版本"不显示"的关键差别:抽屉完全由 Compose 在同一窗口内自绘,
+        没有任何 Dialog 子窗口,因此不会再现"透明 Activity + Dialog 层级"
+        在澎湃OS/MIUI 上导致的整屏透明问题。
+
+        windowBackground 给一层很淡的暗色:一是 Compose 首帧前的兜底可见性,
+        二是让桌面立即产生"被遮罩"的层次感。Activity 转场动画全部置空,
+        视觉上只有抽屉从底部升起,而不是一次页面跳转。
+    -->
+    <style name="Theme.MenheraWidget.Config" parent="Theme.MenheraWidget">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@color/config_backdrop</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@style/Animation.MenheraWidget.Config</item>
+    </style>
+
+    <!-- 无转场:进出都交给 Compose 的抽屉/遮罩动画 -->
+    <style name="Animation.MenheraWidget.Config" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
+    </style>
+</resources>

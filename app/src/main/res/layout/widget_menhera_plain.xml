@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 胡桃纯表情 小组件布局(复刻原版 widget_menhera_plain.xml):仅表情 + 右上角齿轮 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <ImageView
+        android:id="@+id/iv_character"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:contentDescription="@string/character_desc"
+        android:scaleType="fitCenter" />
+
+    <ImageView
+        android:id="@+id/btn_edit"
+        android:layout_width="26dip"
+        android:layout_height="26dip"
+        android:layout_gravity="top|right"
+        android:contentDescription="@string/edit_desc"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_edit" />
+</FrameLayout>

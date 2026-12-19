@@ -1,0 +1,19 @@
+# 构建产物
+.gradle/
+.kotlin/
+build/
+app/build/
+*.apk
+
+# 本地 SDK 路径(每台机器不同)
+local.properties
+
+# 签名私钥与凭据(绝不入库)
+*.jks
+*.keystore
+signing.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store

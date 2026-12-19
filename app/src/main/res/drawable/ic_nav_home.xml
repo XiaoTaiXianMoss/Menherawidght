@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  导航图标:主页(home)
+  来源: Material Design Icons - home
+  图标页: https://pictogrammers.com/library/mdi/icon/home/
+  原始 SVG: https://raw.githubusercontent.com/Templarian/MaterialDesign/master/svg/home.svg
+  许可证: Apache License 2.0
+  风格: filled, 24x24 viewBox, 与其余 3 个导航图标同套同风格
+  转换: SVG path d 属性直接映射 VectorDrawable android:pathData(fill 路径,无 stroke)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
+</vector>

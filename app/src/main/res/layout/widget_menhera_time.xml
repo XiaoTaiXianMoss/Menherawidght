@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  胡桃时间版 小组件布局(RemoteViews 用,复刻原版 widget_menhera_time.xml):
+  - 根 FrameLayout 背景透明,widget_root 绑定无(点击分区各自绑定)
+  - 顶部居中:TextClock 时间(33dip,白字带阴影)+ TextClock 日期(12dip)
+  - 居中:表情图 iv_character
+  - 右上角:齿轮 btn_edit(默认由 render 控制显隐)
+  RemoteViews 内 TextClock 由系统自走时,配合每分钟 TICK 重绑防冻结。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/box_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextClock
+                android:id="@+id/tv_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="none"
+                android:format12Hour="h:mm"
+                android:format24Hour="HH:mm"
+                android:shadowColor="#99000000"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="3"
+                android:singleLine="true"
+                android:textColor="#ffffffff"
+                android:textSize="33dip" />
+
+            <TextClock
+                android:id="@+id/tv_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="2dip"
+                android:ellipsize="none"
+                android:format12Hour="yy 年 MM 月 dd 日"
+                android:format24Hour="yy 年 MM 月 dd 日"
+                android:shadowColor="#99000000"
+                android:shadowDx="0"
+                android:shadowDy="0"
+                android:shadowRadius="2"
+                android:singleLine="true"
+                android:textColor="#ffbcbcbc"
+                android:textSize="12dip" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/iv_character"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/character_desc"
+            android:scaleType="fitCenter" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/btn_edit"
+        android:layout_width="26dip"
+        android:layout_height="26dip"
+        android:layout_gravity="top|right"
+        android:contentDescription="@string/edit_desc"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_edit" />
+</FrameLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 胡桃时间版 小组件元信息(复刻原版 menhera_time_widget_info.xml) -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.menhera.widget.ui.TimeConfigActivity"
+    android:description="@string/widget_time_description"
+    android:initialLayout="@layout/widget_menhera_time"
+    android:minHeight="110dip"
+    android:minResizeHeight="40dip"
+    android:minResizeWidth="40dip"
+    android:minWidth="110dip"
+    android:previewImage="@drawable/widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />
